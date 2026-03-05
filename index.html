@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Math Battle</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0f0f, #1c1c1c);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            position: relative;
+            width: 430px;
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 0 25px rgba(0,0,0,0.8);
+            text-align: center;
+            overflow: hidden;
+        }
+
+        h1 { margin-bottom: 20px; }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin: 6px 0;
+            border: none;
+            border-radius: 8px;
+            background: #2e2e2e;
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        button:hover {
+            background: #444;
+            transform: translateY(-2px);
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            font-size: 16px;
+            text-align: center;
+            background: #2b2b2b;
+            color: white;
+        }
+
+        .hidden { display: none; }
+
+        .info-box {
+            background: #252525;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            text-align: left;
+        }
+
+        .hp-container {
+            margin: 10px 0;
+            text-align: left;
+        }
+
+        .hp-bar-bg {
+            width: 100%;
+            height: 14px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .hp-bar-fill {
+            height: 100%;
+            background: #4caf50;
+            width: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .monster-bar {
+            background: #e53935;
+        }
+
+        #question { font-size: 20px; }
+
+        #timer {
+            margin-top: 8px;
+            font-size: 16px;
+            color: #ffd54f;
+        }
+
+        #result {
+            margin-top: 10px;
+            min-height: 22px;
+            font-size: 14px;
+        }
+
+        /* ================= VICTORY STYLE ================= */
+
+        .victory-title {
+            font-size: 36px;
+            color: #ffd700;
+            animation: glow 1s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #ffd700; }
+            to { text-shadow: 0 0 30px #ff9800; }
+        }
+
+        .confetti {
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 200%;
+            background-image:
+                radial-gradient(circle, #ff0 2px, transparent 2px),
+                radial-gradient(circle, #0f0 2px, transparent 2px),
+                radial-gradient(circle, #f00 2px, transparent 2px),
+                radial-gradient(circle, #0ff 2px, transparent 2px);
+            background-size: 50px 50px;
+            animation: fall 4s linear infinite;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            from { transform: translateY(-50%); }
+            to { transform: translateY(0%); }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Math Battle</h1>
+
+    <!-- CHARACTER -->
+    <div id="menu">
+        <h2>Choose Character</h2>
+        <button onclick="selectCharacter(1)">Tanker (HP 200 | Damage 7-12)</button>
+        <button onclick="selectCharacter(2)">Fighter (HP 175 | Damage 10-17)</button>
+        <button onclick="selectCharacter(3)">Assassin (HP 75 | Damage 20-34)</button>
+    </div>
+
+    <!-- DIFFICULTY -->
+    <div id="difficulty" class="hidden">
+        <h2>Choose Difficulty</h2>
+        <button onclick="selectDifficulty(1)">Easy (HP 100 | Damage 7-12)</button>
+        <button onclick="selectDifficulty(2)">Medium (HP 200 | Damage 10-15)</button>
+        <button onclick="selectDifficulty(3)">Hard (HP 250 | Damage 13-18)</button>
+        <button onclick="selectDifficulty(4)">Extreme (HP 450 | Damage 25-70)</button>
+    </div>
+
+    <!-- GAME -->
+    <div id="game" class="hidden">
+
+        <div class="info-box">
+            <div><strong>Role:</strong> <span id="roleInfo"></span></div>
+            <div><strong>Difficulty:</strong> <span id="difficultyInfo"></span></div>
+        </div>
+
+        <div class="hp-container">
+            <small>Player HP</small>
+            <div class="hp-bar-bg">
+                <div id="playerBar" class="hp-bar-fill"></div>
+            </div>
+        </div>
+
+        <div class="hp-container">
+            <small>Monster HP</small>
+            <div class="hp-bar-bg">
+                <div id="monsterBar" class="hp-bar-fill monster-bar"></div>
+            </div>
+        </div>
+
+        <h2 id="question"></h2>
+        <div id="timer"></div>
+
+        <input type="number" id="answerInput" placeholder="Your Answer">
+        <button onclick="submitAnswer()">Attack</button>
+
+        <p id="result"></p>
+    </div>
+
+    <!-- VICTORY SCREEN -->
+    <div id="victoryScreen" class="hidden">
+        <div class="confetti"></div>
+        <h1 class="victory-title">🏆 VICTORY 🏆</h1>
+        <p>The Monster Has Been Destroyed!</p>
+        <p id="victoryInfo"></p>
+        <button onclick="location.reload()">Play Again</button>
+    </div>
+
+</div>
+
+<script>
+
+let playerHP, monsterHP
+let maxPlayerHP, maxMonsterHP
+let damageRange, monsterDamageRange
+let correctAnswer
+let roleName, difficultyName
+let timeLimit = 10
+let countdown
+let timeRemaining
+
+function selectCharacter(choice) {
+    if (choice === 1) {
+        roleName = "Tanker"
+        playerHP = 200
+        damageRange = [7,12]
+    } else if (choice === 2) {
+        roleName = "Fighter"
+        playerHP = 175
+        damageRange = [10,17]
+    } else {
+        roleName = "Assassin"
+        playerHP = 75
+        damageRange = [20,34]
+    }
+
+    maxPlayerHP = playerHP
+    document.getElementById("menu").classList.add("hidden")
+    document.getElementById("difficulty").classList.remove("hidden")
+}
+
+function selectDifficulty(choice) {
+    if (choice === 1) {
+        difficultyName = "Easy"
+        monsterHP = 100
+        monsterDamageRange = [7,12]
+    } else if (choice === 2) {
+        difficultyName = "Medium"
+        monsterHP = 200
+        monsterDamageRange = [10,15]
+    } else if (choice === 3) {
+        difficultyName = "Hard"
+        monsterHP = 250
+        monsterDamageRange = [13,18]
+    } else {
+        difficultyName = "Extreme"
+        monsterHP = 450
+        monsterDamageRange = [25,70]
+    }
+
+    maxMonsterHP = monsterHP
+
+    document.getElementById("roleInfo").innerText = roleName
+    document.getElementById("difficultyInfo").innerText = difficultyName
+
+    document.getElementById("difficulty").classList.add("hidden")
+    document.getElementById("game").classList.remove("hidden")
+
+    updateHP()
+    generateQuestion()
+}
+
+function updateHP() {
+    document.getElementById("playerBar").style.width =
+        (playerHP / maxPlayerHP * 100) + "%"
+
+    document.getElementById("monsterBar").style.width =
+        (monsterHP / maxMonsterHP * 100) + "%"
+}
+
+function generateQuestion() {
+    clearInterval(countdown)
+
+    let num1 = Math.floor(Math.random() * 50) + 1
+    let num2 = Math.floor(Math.random() * 50) + 1
+
+    correctAnswer = num1 + num2
+
+    document.getElementById("question").innerText =
+        num1 + " + " + num2
+
+    document.getElementById("answerInput").value = ""
+    document.getElementById("answerInput").focus()
+
+    startTimer()
+}
+
+function startTimer() {
+    timeRemaining = timeLimit
+    document.getElementById("timer").innerText =
+        "Time Remaining: " + timeRemaining + "s"
+
+    countdown = setInterval(() => {
+        timeRemaining--
+        document.getElementById("timer").innerText =
+            "Time Remaining: " + timeRemaining + "s"
+
+        if (timeRemaining <= 0) {
+            clearInterval(countdown)
+            monsterAttack()
+        }
+
+    }, 1000)
+}
+
+function submitAnswer() {
+    clearInterval(countdown)
+
+    let userAnswer = Number(document.getElementById("answerInput").value)
+
+    if (userAnswer === correctAnswer && timeRemaining > 0) {
+
+        let damage = randomDamage(damageRange)
+        monsterHP -= damage
+
+        document.getElementById("result").innerText =
+            "You dealt " + damage + " damage"
+
+    } else {
+        monsterAttack()
+        return
+    }
+
+    updateHP()
+    nextTurn()
+}
+
+function monsterAttack() {
+    let damage = randomDamage(monsterDamageRange)
+    playerHP -= damage
+
+    document.getElementById("result").innerText =
+        "Monster dealt " + damage + " damage"
+
+    updateHP()
+    nextTurn()
+}
+
+function nextTurn() {
+    if (playerHP <= 0) {
+        alert("YOU LOSE")
+        location.reload()
+    } else if (monsterHP <= 0) {
+        clearInterval(countdown)
+
+        document.getElementById("game").classList.add("hidden")
+        document.getElementById("victoryScreen").classList.remove("hidden")
+
+        document.getElementById("victoryInfo").innerHTML =
+            "Role: <b>" + roleName + "</b><br>" +
+            "Difficulty: <b>" + difficultyName + "</b><br>" +
+            "Remaining HP: <b>" + playerHP + "</b>"
+    } else {
+        generateQuestion()
+    }
+}
+
+function randomDamage(range) {
+    return Math.floor(Math.random() * (range[1] - range[0] + 1)) + range[0]
+}
+
+document.getElementById("answerInput")
+    .addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            submitAnswer()
+        }
+})
+
+</script>
+
+</body>
+</html>
